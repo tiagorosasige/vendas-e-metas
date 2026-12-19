@@ -1,0 +1,122 @@
+/* Estilos do painel de vendas. Só é carregado pela tela do painel. */
+
+body {
+    background: #f4f5f7;
+    color: #1f2933;
+}
+
+/* Topo claro (o style.css do modelo usa !important, por isso aqui também) */
+header {
+    background: #fff !important;
+    border-bottom: 1px solid #e3e6ea;
+}
+
+header h3 { margin: 0; font-size: 1.3rem; }
+header h3 a { color: #2459C4; font-weight: 700; }
+
+header .btn-primary {
+    background: #2459C4;
+    border-color: #2459C4;
+}
+
+.painel { padding-top: 1.5rem; }
+.painel-titulo { font-size: 1.8rem; margin: 0; }
+.painel-data { color: #5f6b7a; }
+
+.selo {
+    display: inline-block;
+    margin-left: .5rem;
+    padding: 0 .6rem;
+    border-radius: 1rem;
+    background: #e6ecf9;
+    color: #2459C4;
+    font-size: .85rem;
+}
+
+.cartao {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #e3e6ea;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.cartao h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+
+/* ---------- Escolha do mês, convite e formulário de metas ---------- */
+.escolha-mes { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.escolha-mes label { margin: 0; }
+.escolha-mes select { padding: .35rem .5rem; border: 1px solid #c9ced6; border-radius: 6px; background: #fff; }
+.convite { border-color: #2459C4; }
+.form-metas { max-width: 34rem; }
+
+/* ---------- Números principais ---------- */
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.indicadores .cartao { margin: 0; }
+.rotulo { display: block; color: #5f6b7a; }
+.numero { display: block; white-space: nowrap; font-size: 1.75rem; line-height: 1.3; color: #2459C4; }
+.detalhe { display: block; color: #5f6b7a; font-size: .85rem; margin-bottom: 0; }
+
+/* ---------- Barra de progresso ---------- */
+.barra {
+    height: 10px;
+    margin: .4rem 0;
+    background: #e6ecf9;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.barra-cheia { height: 100%; background: #2459C4; }
+
+/* ---------- Gráfico ---------- */
+.legenda { display: flex; flex-wrap: wrap; gap: 1.25rem; color: #5f6b7a; font-size: .9rem; }
+.marca-venda { display: inline-block; width: 12px; height: 12px; background: #2459C4; border-radius: 3px; }
+.marca-meta { display: inline-block; width: 18px; border-top: 2px dashed #1f2933; vertical-align: middle; }
+
+/* Em tela estreita o gráfico rola para o lado, em vez de ficar minúsculo */
+.grafico-rolagem { overflow-x: auto; }
+.grafico { display: block; width: 100%; min-width: 640px; }
+.grade { stroke: #e3e6ea; stroke-width: 1; }
+.eixo { fill: #5f6b7a; font-size: 12px; }
+.venda { fill: #2459C4; }
+.venda.hoje { fill: #12326f; }
+.venda:hover { opacity: .75; }
+.meta { stroke: #1f2933; stroke-width: 2; stroke-dasharray: 6 4; }
+
+/* ---------- Ranking e vendas ---------- */
+.duas-colunas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.ranking { padding-left: 1.2rem; margin: 0; }
+.ranking li { margin-bottom: .9rem; }
+.linha { display: flex; justify-content: space-between; gap: .5rem; }
+
+.vendas { width: 100%; }
+.vendas th, .vendas td { padding: .5rem .25rem; border-bottom: 1px solid #e3e6ea; vertical-align: top; }
+.vendas th { color: #5f6b7a; font-weight: 600; }
+.vendas .valor { text-align: right; white-space: nowrap; }
+
+/* ---------- Telas menores ---------- */
+/* Abaixo de 1200px os valores não cabem em quatro colunas */
+@media (max-width: 1199px) {
+    .indicadores { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 991px) {
+    .duas-colunas { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+    .indicadores { grid-template-columns: 1fr; }
+    .cartao { padding: 1rem; }
+}

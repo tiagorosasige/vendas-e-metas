@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <!-- Permite rodar em um computador que só tem um .NET mais novo -->
+    <RollForward>Major</RollForward>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Só para montar as consultas; os testes não conectam a banco nenhum -->
+    <PackageReference Include="MongoDB.Bson" Version="2.18.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Usa os mesmos arquivos de regras do app, sem compilar o app inteiro -->
+    <Compile Include="..\App\Regras\*.cs" LinkBase="Regras" />
+    <Compile Include="..\App\Models\PainelViewModel.cs" LinkBase="Models" />
+  </ItemGroup>
+
+</Project>

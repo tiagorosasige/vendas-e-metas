@@ -19,6 +19,8 @@
     <!-- Icones -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.2/font/bootstrap-icons.css">
 
+    @* CSS próprio de cada tela (opcional) *@
+    @await RenderSectionAsync("Estilos", required: false)
 
 
 </head>
@@ -33,34 +35,10 @@
         </a>
 
        
-        <h3><a asp-controller="Dashboard" asp-action="Index">Logo</a></h3>
+        <h3><a asp-controller="Painel" asp-action="Index">Vendas e Metas</a></h3>
 
-        @*MENU USUARIO*@
-        <div class="dropdown">
-            <a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-circle" viewBox="0 0 16 16">
-                    <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
-                    <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z" />
-                </svg>
-            </a>
-
-            <div class="dropdown-menu dropdown-menu-right menu-usuario" aria-labelledby="dropdownMenuLink">
-                <h5 class="texto-comum-menu-usuario">Olá</h5>
-                <h4 class="nome-usuario">Administrador</h4>
-                
-
-                @*Linha divisorio no menu do usuário*@
-                <div class="dropdown-divider"></div>
-
-                @*Links do menu do usuário*@
-                <a class="dropdown-item texto-comum-menu-usuario" href="#">Trocar Administrador</a>
-                <a class="dropdown-item texto-comum-menu-usuario" href="#">Alterar meu Dados</a>
-                <a class="dropdown-item texto-comum-menu-usuario" href="#">Gerar link de acesso temporário</a>
-                <a class="dropdown-item texto-comum-menu-usuario" href="#">Sair do ERP</a>
-            </div>
-        </div>
-
-
+        @* Espaço vazio do tamanho do botão Menu, para o título continuar no meio *@
+        <span class="btn invisible" aria-hidden="true"><i class="fas fa-align-left"></i> <span>Menu</span></span>
     </header>
     @*--------END-HEADER--------*@
 
@@ -77,23 +55,14 @@
                     @*<h3><a href="index.html">Bootstrap 4 Template with Sidebar Menu</a></h3>*@
 
                     @*Apenas o nome como logo*@
-			        <h3>Administrador</h3>
+			        <h3>Vendas e Metas</h3>
 				</div>
 				
 				<ul class="list-unstyled menu-elements">
 
-                    @*CONFIGURAÇÃO DO MENU - Etiquetas*@
-                    <li>
-                        <a href="#etiquetaSubmenu" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">Etiquetas</a>
-                        <ul class="collapse list-unstyled" id="etiquetaSubmenu">                            
-                            <li><a asp-controller="Etiquetas" asp-action="Index">Etiqueta</a>
-                            <li />
-                            <li><a asp-controller="Etiquetas" asp-action="ListModels">Lista Modelos</a>
-                            <li />
-                            <li><a asp-controller="Etiquetas" asp-action="NewModel">Adicionar Modelo</a>
-                            <li />
-                        </ul>
-                    </li>
+                    @*CONFIGURAÇÃO DO MENU*@
+                    <li><a asp-controller="Painel" asp-action="Index">Painel</a></li>
+                    <li><a asp-controller="Metas" asp-action="Index">Metas</a></li>
 
 				</ul>
 			</nav>

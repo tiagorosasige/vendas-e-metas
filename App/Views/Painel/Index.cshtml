@@ -1,0 +1,264 @@
+@*
+    Painel de vendas e metas.
+    Em Razor, o que começa com @@ é código C#; o resto é HTML normal.
+*@
+@using System.Globalization
+@using App.Regras
+@model PainelViewModel
+
+@{
+    ViewData["Title"] = "Painel";
+
+    // Formato brasileiro para dinheiro e datas
+    var br = new CultureInfo("pt-BR");
+    var periodo = Model.Periodo;
+}
+
+@* Este bloco vai para o <head> do _Layout.cshtml *@
+@section Estilos {
+    <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+}
+
+<div class="painel">
+
+    <h1 class="painel-titulo">Vendas e metas da loja</h1>
+    <p class="painel-data">
+        @periodo.Hoje.ToString("dddd, d 'de' MMMM 'de' yyyy", br)
+        @if (Model.DadosDeExemplo)
+        {
+            <span class="selo">Dados de exemplo</span>
+        }
+    </p>
+
+    @* Escolha do mês: o formulário usa GET, então o mês vai no endereço (?mes=2026-11) *@
+    <form method="get" asp-controller="Painel" asp-action="Index" class="escolha-mes">
+        <label for="mes">Mês</label>
+        <select id="mes" name="mes" onchange="this.form.submit()">
+            @for (int atras = 0; atras <= Periodo.MesesParaTras; atras++)
+            {
+                var mes = new DateTime(periodo.Hoje.Year, periodo.Hoje.Month, 1).AddMonths(-atras);
+                <option value="@mes.ToString("yyyy-MM")" selected="@(mes == periodo.Inicio)">
+                    @mes.ToString("MMMM 'de' yyyy", br)
+                </option>
+            }
+        </select>
+        <noscript><button type="submit">Ver</button></noscript>
+        <a asp-controller="Metas" asp-action="Index" asp-route-mes="@periodo.Chave">Editar metas</a>
+    </form>
+
+    @* Sem meta cadastrada: convida a cadastrar *@
+    @if (Model.MetaDoMes == null)
+    {
+        <section class="cartao convite">
+            <h2>Cadastre a meta de @periodo.Inicio.ToString("MMMM 'de' yyyy", br)</h2>
+            <p>Com a meta, o painel mostra quanto falta e a linha da meta diária.</p>
+            <a class="btn btn-primary" asp-controller="Metas" asp-action="Index" asp-route-mes="@periodo.Chave">Cadastrar meta</a>
+        </section>
+    }
+
+    @* ---------- 1. NÚMEROS PRINCIPAIS ---------- *@
+    <section class="indicadores">
+        <div class="cartao">
+            <span class="rotulo">@(periodo.EhMesAtual ? "Vendido hoje" : "Vendido no mês")</span>
+            <strong class="numero" style="color: #15803d">@Model.VendidoEmDestaque.ToString("C", br)</strong>
+        </div>
+        <div class="cartao">
+            <span class="rotulo">Número de vendas</span>
+            <strong class="numero">@Model.NumeroDeVendas</strong>
+        </div>
+        <div class="cartao">
+            <span class="rotulo">Ticket médio</span>
+            <strong class="numero">@Model.TicketMedio.ToString("C", br)</strong>
+        </div>
+        <div class="cartao">
+            <span class="rotulo">Falta para a meta do mês</span>
+            @if (Model.MetaDoMes is decimal meta)
+            {
+                <strong class="numero">@Model.FaltaParaMeta.ToString("C", br)</strong>
+
+                @* A largura da barra vai no máximo até 100% *@
+                <div class="barra">
+                    <div class="barra-cheia" style="width: @((int)Math.Min(Model.PercentualDaMeta, 100))%"></div>
+                </div>
+                <span class="detalhe">
+                    @Model.PercentualDaMeta.ToString("0", br)% de @meta.ToString("C0", br)
+                </span>
+            }
+            else
+            {
+                <strong class="numero">Sem meta</strong>
+            }
+        </div>
+    </section>
+
+    @* ---------- 2. GRÁFICO DE VENDAS POR DIA (SVG) ---------- *@
+    <section class="cartao">
+        <h2>Vendas por dia do mês</h2>
+        <div class="legenda">
+            <span><i class="marca-venda"></i> Vendido no dia</span>
+            @if (Model.MetaDoMes != null)
+            {
+                <span><i class="marca-meta"></i> Meta diária: @Model.MetaDiaria.ToString("C", br)</span>
+            }
+        </div>
+
+        @{
+            // Medidas do desenho. No SVG, o ponto (0,0) é o canto de CIMA, à esquerda.
+            int largura = 900;
+            int altura = 300;
+            int esquerda = 60;              // espaço para os valores
+            int topo = 15;
+            int base_ = 265;                // linha do zero
+            int alturaUtil = base_ - topo;
+
+            // Cada dia do mês ganha uma "coluna" com a mesma largura
+            int passo = (largura - esquerda) / periodo.DiasNoMes;
+            int larguraBarra = passo - 6;
+
+            // Valor do topo do gráfico, arredondado de 5 em 5 mil
+            decimal maior = Math.Max(Model.MetaDiaria, Model.TotaisPorDia.Select(t => t.Valor).DefaultIfEmpty().Max());
+            maior = Math.Max(maior, 5000);   // evita divisão por zero em um mês sem vendas
+            decimal maximo = Math.Ceiling(maior / 5000) * 5000;
+
+            // Transforma um valor em reais na posição vertical (sempre um número inteiro)
+            int PosicaoY(decimal valor) => base_ - (int)(valor / maximo * alturaUtil);
+
+            int yMeta = PosicaoY(Model.MetaDiaria);
+        }
+
+        <div class="grafico-rolagem">
+            <svg class="grafico" viewBox="0 0 @largura @altura" role="img"
+                 aria-label="Vendas por dia do mês comparadas com a meta diária">
+
+                @* Linhas de fundo: zero, metade e máximo *@
+                @foreach (var valor in new[] { 0m, maximo / 2, maximo })
+                {
+                    int y = PosicaoY(valor);
+                    @* O <g> (grupo) é necessário: sozinho, <text> tem outro significado no Razor *@
+                    <g>
+                        <line class="grade" x1="@esquerda" y1="@y" x2="@largura" y2="@y" />
+                        <text class="eixo" x="@(esquerda - 8)" y="@(y + 4)" text-anchor="end">
+                            @((valor / 1000).ToString("0.#", br)) mil
+                        </text>
+                    </g>
+                }
+
+                @* Uma barra para cada dia que já passou, e o número de todos os dias *@
+                @for (int dia = 1; dia <= periodo.DiasNoMes; dia++)
+                {
+                    int x = esquerda + (dia - 1) * passo + 3;
+                    var total = Model.TotaisPorDia.FirstOrDefault(t => t.Dia == dia);
+
+                    <g>
+                        @if (total != null)
+                        {
+                            int y = PosicaoY(total.Valor);
+
+                            <rect class="@(periodo.EhMesAtual && dia == periodo.Hoje.Day ? "venda hoje" : "venda")"
+                                  x="@x" y="@y" width="@larguraBarra" height="@(base_ - y)" rx="3">
+                                @* O <title> aparece ao passar o mouse *@
+                                <title>Dia @dia: @total.Valor.ToString("C", br)</title>
+                            </rect>
+                        }
+
+                        <text class="eixo" x="@(x + larguraBarra / 2)" y="@(base_ + 18)" text-anchor="middle">@dia</text>
+                    </g>
+                }
+
+                @* A linha da meta vem por último, para ficar por cima das barras *@
+                @if (Model.MetaDoMes != null)
+                {
+                    <line class="meta" x1="@esquerda" y1="@yMeta" x2="@largura" y2="@yMeta" />
+                }
+            </svg>
+        </div>
+        <p class="detalhe">
+            Dias sem venda no mês: @Model.DiasSemVenda.
+            @if (periodo.EhMesAtual)
+            {
+                <span>A barra mais escura é o dia de hoje.</span>
+            }
+        </p>
+
+        @* Um pouco de JavaScript: em tela estreita, rola o gráfico até a barra de hoje *@
+        <script>
+            var area = document.querySelector('.grafico-rolagem');
+            var hoje = document.querySelector('.venda.hoje');
+            if (hoje) { // em um mês passado não há barra de hoje
+                area.scrollLeft = hoje.getBoundingClientRect().right - area.getBoundingClientRect().right + 30;
+            }
+        </script>
+    </section>
+
+    <div class="@(periodo.EhMesAtual ? "duas-colunas" : "")">
+
+        @* ---------- 3. RANKING DOS VENDEDORES ---------- *@
+        <section class="cartao">
+            <h2>Ranking do mês</h2>
+            <ol class="ranking">
+                @* A lista já vem ordenada: quem vendeu mais aparece primeiro *@
+                @foreach (var vendedor in Model.Vendedores)
+                {
+                    <li>
+                        <div class="linha">
+                            <span>@vendedor.Nome</span>
+                            <strong>@vendedor.Vendido.ToString("C", br)</strong>
+                        </div>
+                        @if (vendedor.Meta is decimal metaDoVendedor)
+                        {
+                            <div class="barra">
+                                <div class="barra-cheia" style="width: @((int)Math.Min(vendedor.Percentual, 100))%"></div>
+                            </div>
+                            <span class="detalhe">
+                                @vendedor.Percentual.ToString("0", br)% da meta de @metaDoVendedor.ToString("C0", br)
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="detalhe">Sem meta cadastrada</span>
+                        }
+                    </li>
+                }
+            </ol>
+            @if (!Model.Vendedores.Any())
+            {
+                <p class="detalhe">Nenhuma venda neste mês.</p>
+            }
+        </section>
+
+        @if (periodo.EhMesAtual)
+        {
+            @* ---------- 4. ÚLTIMAS VENDAS DO DIA ---------- *@
+            <section class="cartao">
+                <h2>Últimas vendas de hoje</h2>
+                <table class="vendas">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Cliente</th>
+                            <th class="valor">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @* As 8 mais recentes, já em ordem *@
+                        @foreach (var venda in Model.UltimasVendas)
+                        {
+                            <tr>
+                                <td>@venda.Hora.ToString("HH:mm")</td>
+                                <td>
+                                    @venda.Cliente
+                                    <span class="detalhe">@venda.Vendedor</span>
+                                </td>
+                                <td class="valor">@venda.Valor.ToString("C", br)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (!Model.UltimasVendas.Any())
+                {
+                    <p class="detalhe">Nenhuma venda hoje.</p>
+                }
+            </section>
+        }
+    </div>
+</div>

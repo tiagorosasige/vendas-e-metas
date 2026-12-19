@@ -1,0 +1,72 @@
+@* Cadastro das metas do mês: a da empresa e a de cada vendedor *@
+@using System.Globalization
+@using App.Regras
+@model MetasFormulario
+
+@{
+    ViewData["Title"] = "Metas";
+    var br = new CultureInfo("pt-BR");
+    var hoje = Horario.Hoje;
+    var primeiroDia = new DateTime(hoje.Year, hoje.Month, 1);
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+}
+
+<div class="painel">
+    <h1 class="painel-titulo">Metas</h1>
+    <p><a asp-controller="Painel" asp-action="Index" asp-route-mes="@Model.Mes">Voltar ao painel</a></p>
+
+    @if (TempData["Aviso"] is string aviso)
+    {
+        <div class="alert alert-success" role="status">@aviso</div>
+    }
+
+    @* Trocar o mês recarrega o formulário (GET não grava nada) *@
+    <form method="get" asp-controller="Metas" asp-action="Index" class="escolha-mes">
+        <label for="escolha">Mês</label>
+        <select id="escolha" name="mes" onchange="this.form.submit()">
+            @for (int i = 12; i >= -Periodo.MesesParaTras; i--)
+            {
+                var mes = primeiroDia.AddMonths(i);
+                <option value="@mes.ToString("yyyy-MM")" selected="@(mes.ToString("yyyy-MM") == Model.Mes)">
+                    @mes.ToString("MMMM 'de' yyyy", br)
+                </option>
+            }
+        </select>
+        <noscript><button type="submit">Ver</button></noscript>
+    </form>
+
+    @* O asp-action coloca no formulário o token de proteção contra envios de outros sites *@
+    <form method="post" asp-controller="Metas" asp-action="Index" class="cartao form-metas">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" name="Mes" value="@Model.Mes" />
+
+        <div class="form-group">
+            <label asp-for="Empresa">Meta da empresa no mês (R$)</label>
+            <input asp-for="Empresa" class="form-control" inputmode="decimal" placeholder="300.000,00" />
+            <span asp-validation-for="Empresa" class="text-danger"></span>
+        </div>
+
+        <h2>Meta de cada vendedor</h2>
+        <p class="detalhe">Deixe em branco quem não tem meta.</p>
+
+        @for (int i = 0; i < Model.Vendedores.Count; i++)
+        {
+            <div class="form-group">
+                <input type="hidden" asp-for="Vendedores[i].Id" />
+                <label asp-for="Vendedores[i].Valor">@Model.Vendedores[i].Nome</label>
+                <input asp-for="Vendedores[i].Valor" class="form-control" inputmode="decimal" />
+                <span asp-validation-for="Vendedores[i].Valor" class="text-danger"></span>
+            </div>
+        }
+
+        @if (Model.Vendedores.Count == 0)
+        {
+            <p>Nenhum vendedor encontrado no ERP.</p>
+        }
+
+        <button type="submit" class="btn btn-primary">Salvar metas</button>
+    </form>
+</div>

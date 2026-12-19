@@ -10,6 +10,23 @@ builder.Services.AddSingleton<DBAccess>();
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// Só em desenvolvimento: deixa ver as telas com formulário no navegador de dentro do VS Code
+if (builder.Environment.IsDevelopment())
+    builder.Services.AddAntiforgery(o => o.SuppressXFrameOptionsHeader = true);
+
+// Dados do painel: o padrão é o ERP. Exemplo só em desenvolvimento, com DADOS_DE_EXEMPLO=1
+if (App.Regras.FonteDeDados.UsarExemplo(builder.Environment.IsDevelopment(),
+        Environment.GetEnvironmentVariable("DADOS_DE_EXEMPLO")))
+{
+    builder.Services.AddSingleton<App.Repositorios.IVendasRepositorio, App.Repositorios.VendasRepositorioExemplo>();
+    builder.Services.AddSingleton<App.Repositorios.IMetasRepositorio, App.Repositorios.MetasRepositorioExemplo>();
+}
+else
+{
+    builder.Services.AddSingleton<App.Repositorios.IVendasRepositorio, App.Repositorios.VendasRepositorioErp>();
+    builder.Services.AddSingleton<App.Repositorios.IMetasRepositorio, App.Repositorios.MetasRepositorioMongo>();
+}
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -29,6 +46,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Dashboard}/{action=Index}/{id?}");
+    pattern: "{controller=Painel}/{action=Index}/{id?}");
 
 app.Run();
