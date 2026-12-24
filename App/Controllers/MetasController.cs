@@ -10,6 +10,7 @@ namespace App.Controllers
     public class MetasController : Controller
     {
         private const int MesesParaFrente = 12;
+        private const int MesesAnterioresComVenda = 2;
 
         private readonly IVendasRepositorio _vendas;
         private readonly IMetasRepositorio _metas;
@@ -94,12 +95,8 @@ namespace App.Controllers
         {
             var todos = _vendas.ObterVendedoresCadastrados().ToList();
 
-            for (int atras = 0; atras <= 2; atras++)
-            {
-                var mes = periodo.Inicio.AddMonths(-atras);
-                var recente = new Periodo(mes.Year, mes.Month, periodo.Hoje);
-                todos.AddRange(_vendas.ObterVendasPorVendedor(recente).Select(v => new Vendedor(v.Id, v.Nome)));
-            }
+            // Uma consulta só para os três meses: do início de dois meses atrás até o fim do mês escolhido
+            todos.AddRange(_vendas.ObterVendedoresComVenda(periodo.Inicio.AddMonths(-MesesAnterioresComVenda), periodo.Fim));
 
             if (salvas != null)
                 todos.AddRange(salvas.Vendedores.Select(m => new Vendedor(m.VendedorId, m.Nome)));

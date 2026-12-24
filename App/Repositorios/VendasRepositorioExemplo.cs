@@ -20,6 +20,8 @@ namespace App.Repositorios
 
         public IReadOnlyList<Vendedor> ObterVendedoresCadastrados() => Equipe;
 
+        public IReadOnlyList<Vendedor> ObterVendedoresComVenda(DateTime inicio, DateTime fim) => Equipe;
+
         public IReadOnlyList<TotalDoDia> ObterTotaisPorDia(Periodo periodo)
         {
             decimal[] valores = { 8450m, 11200m, 9780m, 12640m, 10310m, 6920m, 7580m, 13150m, 9040m, 10870m };

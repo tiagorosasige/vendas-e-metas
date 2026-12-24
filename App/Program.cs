@@ -34,7 +34,7 @@ if (builder.Environment.IsDevelopment())
 
 // Dados do painel: o padrão é o ERP. Exemplo só em desenvolvimento, com DADOS_DE_EXEMPLO=1
 var modoExemplo = App.Regras.FonteDeDados.UsarExemplo(builder.Environment.IsDevelopment(),
-    Environment.GetEnvironmentVariable("DADOS_DE_EXEMPLO"));
+    builder.Configuration["DADOS_DE_EXEMPLO"]);
 if (modoExemplo)
 {
     builder.Services.AddSingleton<App.Repositorios.IVendasRepositorio, App.Repositorios.VendasRepositorioExemplo>();

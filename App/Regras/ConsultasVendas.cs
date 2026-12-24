@@ -21,12 +21,18 @@ namespace App.Regras
             "Pedido Pré-Faturado"
         };
 
-        private static BsonDocument Filtro(Periodo periodo) => new("$match", new BsonDocument
+        /// <summary>Teto de vendedores que uma consulta devolve.</summary>
+        public const int VendedoresMaximo = 500;
+
+        private static BsonDocument Filtro(Periodo periodo) => Filtro(periodo.Inicio, periodo.Fim);
+
+        /// <summary>Pedidos de "inicio" (inclusive) até "fim" (exclusive), no horário de Brasília.</summary>
+        private static BsonDocument Filtro(DateTime inicio, DateTime fim) => new("$match", new BsonDocument
         {
             { "Data", new BsonDocument
                 {
-                    { "$gte", new BsonDateTime(Horario.ParaUtc(periodo.Inicio)) },
-                    { "$lt", new BsonDateTime(Horario.ParaUtc(periodo.Fim)) }
+                    { "$gte", new BsonDateTime(Horario.ParaUtc(inicio)) },
+                    { "$lt", new BsonDateTime(Horario.ParaUtc(fim)) }
                 }
             },
             { "Status", new BsonDocument("$in", new BsonArray(StatusDePedido)) }
@@ -58,6 +64,23 @@ namespace App.Regras
                 },
                 { "Total", new BsonDocument("$sum", "$ValorFinal") }
             })
+        };
+
+        /// <summary>Quem vendeu no intervalo, em uma consulta só: o banco agrupa por vendedor.</summary>
+        public static BsonDocument[] VendedoresComVenda(DateTime inicio, DateTime fim) => new[]
+        {
+            Filtro(inicio, fim),
+            new BsonDocument("$group", new BsonDocument
+            {
+                { "_id", new BsonDocument
+                    {
+                        { "PessoaID", "$VendedorPessoaID" },
+                        { "UsuarioID", "$VendedorID" },
+                        { "Nome", "$Vendedor" }
+                    }
+                }
+            }),
+            new BsonDocument("$limit", VendedoresMaximo)
         };
 
         public static BsonDocument[] UltimasVendas(Periodo periodo, int quantidade) => new[]

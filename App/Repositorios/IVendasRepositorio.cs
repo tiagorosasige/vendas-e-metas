@@ -18,7 +18,10 @@ namespace App.Repositorios
         /// <summary>As vendas mais recentes do período.</summary>
         IReadOnlyList<VendaDoDia> ObterUltimasVendas(Periodo periodo, int quantidade);
 
-        /// <summary>Vendedores cadastrados, para a tela de metas.</summary>
+        /// <summary>Quem teve venda de "inicio" (inclusive) até "fim" (exclusive), para a tela de metas.</summary>
+        IReadOnlyList<Vendedor> ObterVendedoresComVenda(DateTime inicio, DateTime fim);
+
+        /// <summary>Vendedores cadastrados, em ordem de nome e até o teto, para a tela de metas.</summary>
         IReadOnlyList<Vendedor> ObterVendedoresCadastrados();
     }
 }

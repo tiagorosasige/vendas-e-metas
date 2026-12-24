@@ -48,9 +48,24 @@ namespace App.Repositorios
                     Dinheiro(d, "ValorFinal")))
                 .ToList();
 
+        public IReadOnlyList<Vendedor> ObterVendedoresComVenda(DateTime inicio, DateTime fim) =>
+            Agregar(ConsultasVendas.VendedoresComVenda(inicio, fim))
+                .Select(d =>
+                {
+                    var id = d["_id"].AsBsonDocument;
+                    string nome = Texto(id, "Nome");
+                    return new Vendedor(ConsultasVendas.ChaveDoVendedor(Texto(id, "PessoaID"), Texto(id, "UsuarioID"), nome), nome);
+                })
+                // O mesmo vendedor pode aparecer com o nome escrito de formas diferentes
+                .GroupBy(v => v.Id)
+                .Select(g => new Vendedor(g.Key, g.Select(v => v.Nome).FirstOrDefault(n => n != "") ?? "Sem vendedor"))
+                .ToList();
+
         public IReadOnlyList<Vendedor> ObterVendedoresCadastrados() =>
             _db._repositoryPessoa.Collection
                 .Find(p => p.Vendedor)
+                .SortBy(p => p.NomeFantasia)
+                .Limit(ConsultasVendas.VendedoresMaximo)
                 .Project(Builders<DtoPessoa>.Projection.Include(p => p.NomeFantasia))
                 .ToList()
                 .Select(d => new Vendedor(d["_id"].ToString()!, Texto(d, "NomeFantasia")))
