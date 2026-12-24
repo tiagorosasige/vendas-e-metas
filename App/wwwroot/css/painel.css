@@ -5,18 +5,19 @@ body {
     color: #1f2933;
 }
 
-/* Topo claro (o style.css do modelo usa !important, por isso aqui também) */
-header {
-    background: #fff !important;
+/* Topo claro */
+.app-topo {
+    background: #fff;
     border-bottom: 1px solid #e3e6ea;
 }
 
-header h3 { margin: 0; font-size: 1.3rem; }
-header h3 a { color: #2459C4; font-weight: 700; }
+.app-topo .app-nome { color: #2459C4; font-size: 1.3rem; font-weight: 700; }
 
-header .btn-primary {
+.app-botao-menu {
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
     background: #2459C4;
-    border-color: #2459C4;
 }
 
 .painel { padding-top: 1.5rem; }

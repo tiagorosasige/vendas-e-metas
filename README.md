@@ -25,13 +25,14 @@ O aplicativo só lê as vendas e os vendedores do ERP. A única coisa que ele gr
 Deixe como estão:
 
 - `App/VendaERP.Core/_Helpers/NAO_ALTERAR_DBSettings.cs`
-- as duas linhas do `App/Program.cs` que registram `DBSettings` e `DBAccess`
+- a pasta `App/VendaERP.Core` inteira (inclui `Security/`) e o arquivo `App/GlobalData.cs`, que o Painel troca no envio
+- as linhas do `App/Program.cs` que registram `DBSettings`, `ConexoesPorLicenca`, `DBAccess` e `LicencaMiddleware`
 
-Na homologação, o Venda ERP troca a conexão automaticamente, e cada cliente usa a própria base. Se você mudar esses trechos, o aplicativo não grava.
+Dentro do ERP, o aplicativo recebe a conexão da licença de quem abriu, e cada cliente usa a própria base. Se você mudar esses trechos, o aplicativo não grava.
 
 ## Ver com dados de exemplo
 
-Não precisa de banco de dados. Instale o SDK do .NET 6 ou mais novo e rode:
+Não precisa de banco de dados. Instale o SDK do .NET 8 ou mais novo e rode:
 
 ```powershell
 $env:DADOS_DE_EXEMPLO = '1'
@@ -44,14 +45,10 @@ Se você só tem uma versão mais nova do .NET, rode antes `$env:DOTNET_ROLL_FOR
 
 ## Ligar na sua conta de teste
 
-1. Preencha `App/appsettings.json` com os dados da sua **conta de teste**, que você cria no Painel do Parceiro.
+1. Copie `App/appsettings.Local.exemplo.json` para `App/appsettings.Local.json` e preencha com os dados da sua **conta de teste**, que você cria no Painel do Parceiro.
 2. Rode sem a variável `DADOS_DE_EXEMPLO`.
 
-**Nunca envie para o GitHub o `appsettings.json` preenchido.** Para o git ignorar as suas mudanças nesse arquivo:
-
-```powershell
-git update-index --skip-worktree App/appsettings.json
-```
+O git já ignora o `appsettings.Local.json`. Ele fica só no seu computador: não envie para o GitHub e não inclua no .zip do projeto.
 
 ## Testes
 
